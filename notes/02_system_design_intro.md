@@ -1,10 +1,13 @@
+# System Design Introduction
 ## Business vs ML Objective
 **ML Objective**: accuracy, computation time, engineering time
 **Business Objective**: maximize profit/revenue
 Example for Netflix: 
+
 $$
 \text{take rate} = \frac{\text{Number of quality plays}}{\text{Number of recommendations a user sees}}
 $$
+
 
 A/B testing can be done on ML Models
 
@@ -64,3 +67,16 @@ flowchart TD
     E --> H[High Cardinality]
 
 ```
+
+### Objective Function/Loss function
+The function ML model tries to optimize. Example: Root Mean Squared Error (RMSE) loss, Cross Entropy Loss
+
+If there are multiple business requirements, the overall loss can be calculated using a combination of 2 losses
+
+$$
+loss = \alpha * quality\_loss + \beta * engagement\_loss
+\\
+\alpha, \beta \text{ can be finetuned according to requirement} 
+$$
+Another approach is to have 2 independent models to calculate the 2 losses.
+

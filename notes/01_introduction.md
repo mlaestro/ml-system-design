@@ -1,4 +1,6 @@
-## Introduction
+# Introduction
+## Basic Terms
+
 **ML Ops**: Best set of tools and practices to bring ML system into production
 
 ML is an approach to **learn** **complex patterns** from **existing data** and use patterns to make **predictions** on **unseen data**
