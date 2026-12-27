@@ -43,7 +43,158 @@ JSON sample
 
 **Column major**: items in the same column are stored next to each other
 
-_CSV is row major, Parquet is column major_
+_CSV, Numpy are row major, Parquet, pandas are column major_
+
+_Binary is more compact as compared to text_
+
+**Data Model**: Describes how data is represented and related
+
+## Relational Database
+Data consists of tables, relationships stored in a database.
+
+#### Normal Forms of a database
+Process of organizing the attributes (columns) and relations (tables) of a database to reduce data redundancy and avoid data anomalies. 
+
+It decomposes a large table into smaller related tables, based on the dependencies between attributes.
+
+The smaller tables are linked using primary keys and foreign keys, so the original data can be recovered by joining them.
+
+#### Terminologies
+1. **Functional dependency (FD)**: a relationship where the value of one attribute (or set of attributes) uniquely determines the value of another attribute within the same table.
+
+    It is written as X → Y, which reads as "X determines Y" or "Y is functionally dependent on X"
+
+2. **Candidate Key**: a minimal set of one or more columns (attributes) that can uniquely identify every row in a database table
+
+3. **Prime attribute**: Any attribute which is part of candidate key, any attribute not part of candidate key is **non-prime attribute**.
+
+4. **Partial dependency**: when a non-key (non-prime) column depends on only part of a composite candidate key, instead of the whole key
+
+5. **Multivalued dependency**: one attribute (or set of attributes) determines multiple independent values of another attribute
+
+Benefits of Normalisation:
+1. Removes duplicates
+2. Prevents anomalies
+3. Maintains data consistency and integrity
+4. Schema is easier to maintain
+
+#### Normal Forms
+1. **First Normal Form**
+    - Each column has atomic value
+    - Each row is unique
+    - Each column has unique name
+    - Data order does not matter
+2. **Second Normal Form**
+    - Data is in first normal form
+    - No partial dependency exists
+    
+        eg: studentId &rarr;studentName in a table about courses
+3. **Third Normal Form**
+    - Data is in second NF
+    - No transitive dependency exists, ie, non-prime attribute should not depend on non-prime attributes
+        eg: courseId&rarr;instructor studentId&rarr;courseId violates third NF
+4. **Boyce-Codd Normal Form (BCNF)**
+    - Data is in third NF
+    - For every functional dependency X&rarr;Y X,Y must be superkey
+5. **Fourth Normal Form**
+    - Data is in BCNF
+    - No multivalued dependency
+6. **Fifth Normal Form**: 
+    - Data is in fourth NF
+    - All join dependencies removed
+
+## NoSQL Database
+
+### Document Model
+- Document consists of strings encoded as JSON/XML/BSON (Binary JSON)
+- Schemaless
+- Less efficient with joins
+
+### Graph Model
+- Consists of data represented in nodes/vertices and edges
+- DB that uses graph to store data is called GraphDB
+- Faster retrieval for relationships
+
+```mermaid
+graph TD;
+id0[type:individual
+name: frodo] --resides in-->
+id1[type:state
+name:shire] --is in--> id2[type: country 
+name: middle earth]
+
+id3[type:individual
+name: aragorn] --friend-->id0
+id3 --resides in --> id4[type: city
+name: gondor] --is in--> id2
+```
+
+### Structured vs Unstructured
+**Structured**: Predefined format/schema, eg, Relational DB
+
+**Unstructured**: No predefined format, offers more flexibility. eg, logs
 
 ### Data Warehouse vs Data Lake
+**Data Warehouse**: Repository for storing structured data
 
+**Data lake**: Repository for storing unstructured data
+
+### Online analytical processing (OLAP) vs Online transactional processing (OLTP)
+DB storage/processing engine can be used to optimize analytical (aggregation, filtering, rank, summarize), or transactional (update, insert, delete) queries
+
+**Transactional Databases**
+- optimize transactional queries
+- transactions are inserted as they are updated
+- Ensure low latency and high availability
+- Ensure ACID properies
+    - Atomic: all steps in transaction are completed
+    - Consistency: must follow predefined rules
+    - Isolation: 2 transactions are independent of each other
+    - Durability: transaction remains committed
+
+**Analytical Databases**
+- Optimized for analytical queries
+
+**OLAP, OLTP are outdated because many DBs, eg, CockroachDB, Apache Iceberg provide both by decoupling storage from processing.**
+
+## ETL vs ELT Pipeline
+### ETL Pipeline
+```mermaid
+graph LR;
+id1[Extract
+Extract data from source, eg, CSV, XML, DB, App] -->
+id2[Transform
+-Standardize
+-Clean
+-Join from source
+-Deduplicate] ;
+id2 --> id3[Load
+- Load data to target destination, eg, warehouse, feature store, DB]
+```
+
+
+### ELT Pipeline
+Data is loaded first into data lake, then processed
+
+## Models for Data Flow (For 2 services/processes to share data)
+### 1. Databases
+- Both services need to have DB access
+- Read/write is slow
+
+### 2. Services
+- Using a REST API/RPC service through request
+- Synchronous in nature
+
+### 3. Messaging Queue
+- Using a messaging queue, such as Apache Kafka, Google PubSub
+- Good for heavy duty systems
+
+```mermaid
+graph TD;
+S1 <--> Broker <--> S2
+S3 <--> Broker
+```
+
+## Batch vs Stream Processing
+In batch mode, data is periodically updated, eg MapReduce, spark
+In stream mode, data is processed as soon as it is generated, it requires stream computation engine
